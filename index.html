@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Я люблю тебя на языках мира</title>
+<meta name="claude:search" content="Вращающееся 3D-сердце, составленное из фразы «я люблю тебя» на разных языках. Его можно крутить пальцем или мышью, приближать и касаться слов, чтобы узнать язык. Розово-красные слова на тёмном фоне.">
+<style>
+html,body{margin:0;height:100%;overflow:hidden;background:#17060f;color:#ffe3ea;font-family:system-ui,sans-serif}
+canvas{display:block;width:100%;height:100%;touch-action:none;cursor:grab}
+h1,p{position:fixed;left:0;right:0;margin:0;text-align:center;pointer-events:none;padding:0 16px}
+h1{top:18px;font-size:22px;font-weight:600}
+p{bottom:18px;font-size:15px;min-height:1.4em}
+</style>
+</head>
+<body>
+<h1>Я люблю тебя ❤</h1>
+<canvas id="c" aria-label="3D-сердце из слов «я люблю тебя» на разных языках"></canvas>
+<p id="info">Крути сердце и нажимай на слова</p>
+<script>
+const L=`Русский|Я люблю тебя
+Қазақша|Мен сені сүйемін
+English|I love you
+Français|Je t'aime
+Español|Te amo
+Italiano|Ti amo
+Deutsch|Ich liebe dich
+Português|Eu te amo
+Nederlands|Ik hou van jou
+Svenska|Jag älskar dig
+Norsk|Jeg elsker deg
+Dansk|Jeg elsker dig
+Íslenska|Ég elska þig
+Suomi|Minä rakastan sinua
+Eesti|Ma armastan sind
+Latviešu|Es tevi mīlu
+Lietuvių|Aš tave myliu
+Polski|Kocham cię
+Čeština|Miluji tě
+Slovenčina|Ľúbim ťa
+Magyar|Szeretlek
+Română|Te iubesc
+Български|Обичам те
+Српски|Волим те
+Hrvatski|Volim te
+Slovenščina|Ljubim te
+Македонски|Те сакам
+Українська|Я тебе кохаю
+Беларуская|Я цябе кахаю
+Shqip|Të dua
+Ελληνικά|Σ' αγαπώ
+Türkçe|Seni seviyorum
+Azərbaycanca|Mən səni sevirəm
+O'zbekcha|Men seni sevaman
+Кыргызча|Мен сени сүйөм
+Татарча|Мин сине яратам
+Башҡортса|Мин һине яратам
+Türkmençe|Men seni söýýärin
+Тоҷикӣ|Ман туро дӯст медорам
+Монгол|Би чамд хайртай
+ქართული|მე შენ მიყვარხარ
+Հայերեն|Ես քեզ սիրում եմ
+עברית|אני אוהב אותך
+العربية|أحبك
+فارسی|دوستت دارم
+اردو|میں تم سے پیار کرتا ہوں
+हिन्दी|मैं तुमसे प्यार करता हूँ
+বাংলা|আমি তোমাকে ভালোবাসি
+ਪੰਜਾਬੀ|ਮੈਂ ਤੈਨੂੰ ਪਿਆਰ ਕਰਦਾ ਹਾਂ
+ગુજરાતી|હું તને પ્રેમ કરું છું
+मराठी|माझं तुझ्यावर प्रेम आहे
+नेपाली|म तिमीलाई माया गर्छु
+தமிழ்|நான் உன்னை காதலிக்கிறேன்
+తెలుగు|నేను నిన్ను ప్రేమిస్తున్నాను
+ಕನ್ನಡ|ನಾನು ನಿನ್ನನ್ನು ಪ್ರೀತಿಸುತ್ತೇನೆ
+മലയാളം|ഞാൻ നിന്നെ സ്നേഹിക്കുന്നു
+සිංහල|මම ඔයාට ආදරෙයි
+ไทย|ฉันรักคุณ
+ລາວ|ຂ້ອຍຮັກເຈົ້າ
+ខ្មែរ|ខ្ញុំស្រលាញ់អ្នក
+မြန်မာ|ငါ မင်းကို ချစ်တယ်
+中文|我爱你
+粵語|我愛你
+日本語|愛してる
+한국어|사랑해
+Tiếng Việt|Anh yêu em
+Bahasa Indonesia|Aku cinta kamu
+Bahasa Melayu|Saya cinta awak
+Tagalog|Mahal kita
+Kiswahili|Nakupenda
+isiZulu|Ngiyakuthanda
+isiXhosa|Ndiyakuthanda
+Afrikaans|Ek is lief vir jou
+Soomaali|Waan ku jeclahay
+አማርኛ|እወድሃለሁ
+Hausa|Ina son ka
+Malagasy|Tiako ianao
+Cymraeg|Rwy'n dy garu di
+Gaeilge|Is breá liom thú
+Euskara|Maite zaitut
+Català|T'estimo
+Galego|Quérote
+Malti|Inħobbok
+Latina|Te amo
+Esperanto|Mi amas vin
+ʻŌlelo Hawaiʻi|Aloha wau iā ʻoe
+Te reo Māori|Kei te aroha au i a koe
+Gagana Samoa|Ou te alofa ia te oe
+Kreyòl ayisyen|Mwen renmen ou`.split('\n').map(s=>s.split('|'));
+
+const cv=document.getElementById('c'),g=cv.getContext('2d'),info=document.getElementById('info');
+const curve=t=>[16*Math.sin(t)**3/15,(13*Math.cos(t)-5*Math.cos(2*t)-2*Math.cos(3*t)-Math.cos(4*t)+2.5)/15];
+// равные по длине точки контура
+const C=[[...curve(0),0]];
+for(let i=1;i<=600;i++){const p=curve(i/600*2*Math.PI),q=C[i-1];C.push([...p,q[2]+Math.hypot(p[0]-q[0],p[1]-q[1])])}
+const len=C[600][2],pts=[];
+let n=0;
+function ring(sc,z,step,off){
+  const m=Math.max(1,Math.round(len*sc/step));
+  for(let i=0;i<m;i++){const d=((i+off)/m%1)*len,j=C.findIndex(c=>c[2]>=d),p=C[j],a=C[(j+594)%600],b=C[(j+6)%600];pts.push({tx:b[0]-a[0],ty:b[1]-a[1],rim:sc===1,x:p[0]*sc,y:p[1]*sc,z,l:n++%L.length})}
+}
+ring(1,0,.13,0);
+for(let j=1;j<=5;j++){const u=j/5*1.45,sc=Math.cos(u),z=.5*Math.sin(u);ring(sc,z,.2,j*.37);ring(sc,-z,.2,j*.37+.5)}
+const colors=['#ff2e63','#ff5c8a','#ff8fab','#ffc2d1','#ff4d4d'];
+const sprites=L.map(([,t],i)=>{
+  const s=document.createElement('canvas'),c=s.getContext('2d'),f='600 40px system-ui,sans-serif';
+  c.font=f;s.width=Math.ceil(c.measureText(t).width)+12;s.height=64;
+  c.font=f;c.textAlign='center';c.textBaseline='middle';c.fillStyle=colors[i%colors.length];
+  c.fillText(t,s.width/2,32);return s;
+});
+
+let W,H,ry=0,rx=0,zoom=1,auto=true,drawn=[],picked=-1,moved=0,last=0,pinch=0;
+const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+function size(){const d=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;cv.width=W*d;cv.height=H*d;g.setTransform(d,0,0,d,0,0)}
+addEventListener('resize',size);size();
+
+function frame(t){
+  const dt=Math.min(t-last,50);last=t;
+  if(auto&&!still)ry+=dt*.00035;
+  const ph=(t%1300)/1300;
+  const beat=still?1:1+.05*Math.exp(-((ph-.1)**2)/.002)+.035*Math.exp(-((ph-.3)**2)/.002);
+  const S=Math.min(W,H*.8)*.4*zoom*beat,cy=Math.cos(ry),sy=Math.sin(ry),cx=Math.cos(rx),sx=Math.sin(rx);
+  drawn=pts.map(p=>{
+    const X=p.x*cy+p.z*sy,Z0=-p.x*sy+p.z*cy,Y=p.y*cx-Z0*sx,Z=p.y*sx+Z0*cx,k=4/(4-Z);
+    return{x:W/2+X*S*k,y:H/2-Y*S*k,z:Z,k,l:p.l,rim:p.rim,a:Math.atan(-(p.ty*cx-(p.tx*sy)*sx)/(p.tx*cy||1e-6))};
+  }).sort((a,b)=>a.z-b.z);
+  g.clearRect(0,0,W,H);
+  for(const p of drawn){
+    const im=sprites[p.l],on=p.l===picked,h=S*(p.rim?.1:.08)*p.k*(on?1.35:1),w=Math.min(h*im.width/im.height,S*.36),hh=w*im.height/im.width;
+    g.globalAlpha=Math.max(.12,Math.min(1,(p.rim?1:.55)+p.z*(p.rim?.6:1.1)))*(picked<0||on?1:.45);
+    g.save();g.translate(p.x,p.y);g.rotate(on?0:p.a);g.drawImage(im,-w/2,-hh/2,w,hh);g.restore();
+    p.w=w;p.h=hh*.6;
+  }
+  g.globalAlpha=1;
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+
+const P=new Map();
+cv.onpointerdown=e=>{cv.setPointerCapture(e.pointerId);P.set(e.pointerId,e);auto=false;moved=0;pinch=0};
+cv.onpointermove=e=>{
+  const o=P.get(e.pointerId);if(!o)return;
+  P.set(e.pointerId,e);
+  if(P.size===2){const[a,b]=[...P.values()],d=Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY);if(pinch)setZoom(zoom*d/pinch);pinch=d;moved=99;return}
+  const dx=e.clientX-o.clientX,dy=e.clientY-o.clientY;moved+=Math.abs(dx)+Math.abs(dy);
+  ry+=dx*.008;rx=Math.max(-1.2,Math.min(1.2,rx+dy*.008));
+};
+cv.onpointerup=e=>{
+  P.delete(e.pointerId);pinch=0;
+  if(moved<8){
+    const hit=[...drawn].reverse().find(p=>p.z>0&&Math.abs(e.clientX-p.x)<p.w/2&&Math.abs(e.clientY-p.y)<p.h/2);
+    picked=hit?hit.l:-1;
+    info.textContent=hit?L[hit.l][0]+': '+L[hit.l][1]:'Крути сердце и нажимай на слова';
+    auto=!hit;
+  }else if(!P.size)auto=picked<0;
+};
+cv.onpointercancel=e=>{P.delete(e.pointerId);auto=true};
+function setZoom(z){zoom=Math.max(.6,Math.min(2.5,z))}
+cv.addEventListener('wheel',e=>{e.preventDefault();setZoom(zoom*Math.exp(-e.deltaY*.001))},{passive:false});
+</script>
+</body>
+</html>
